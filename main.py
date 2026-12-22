@@ -1,10 +1,7 @@
-"""
-UPSEL_Urban_Policy_Simulation_and_Evaluation_Laboratory
-"""
+"""Compatibility entry point for running UPSEL without installation."""
 
-def main():
-    print("Project initialized successfully.")
+from upsel.cli import main
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

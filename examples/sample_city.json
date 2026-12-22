@@ -1,0 +1,77 @@
+{
+  "city": "Illustrative City",
+  "budget_million": 30.0,
+  "indicators": [
+    {
+      "name": "housing_affordability",
+      "weight": 0.25,
+      "direction": "higher_is_better"
+    },
+    {
+      "name": "mobility_access",
+      "weight": 0.25,
+      "direction": "higher_is_better"
+    },
+    {
+      "name": "air_quality",
+      "weight": 0.2,
+      "direction": "higher_is_better"
+    },
+    {
+      "name": "green_space_access",
+      "weight": 0.15,
+      "direction": "higher_is_better"
+    },
+    {
+      "name": "traffic_congestion",
+      "weight": 0.15,
+      "direction": "lower_is_better"
+    }
+  ],
+  "baseline": {
+    "housing_affordability": 45,
+    "mobility_access": 52,
+    "air_quality": 48,
+    "green_space_access": 40,
+    "traffic_congestion": 62
+  },
+  "scenarios": [
+    {
+      "name": "bus_network_redesign",
+      "annual_cost_million": 18.5,
+      "effects": {
+        "mobility_access": 6,
+        "air_quality": 3,
+        "traffic_congestion": -4
+      }
+    },
+    {
+      "name": "street_safety_and_greenways",
+      "annual_cost_million": 12.0,
+      "effects": {
+        "mobility_access": 2,
+        "air_quality": 2,
+        "green_space_access": 8,
+        "traffic_congestion": -2
+      }
+    },
+    {
+      "name": "inclusionary_transit_housing",
+      "annual_cost_million": 28.0,
+      "effects": {
+        "housing_affordability": 7,
+        "mobility_access": 2,
+        "traffic_congestion": -1
+      }
+    },
+    {
+      "name": "citywide_road_widening",
+      "annual_cost_million": 36.0,
+      "effects": {
+        "mobility_access": 1,
+        "traffic_congestion": 2,
+        "air_quality": -3
+      }
+    }
+  ]
+}
