@@ -82,6 +82,48 @@ class EngineTests(unittest.TestCase):
         result = evaluate_model(model_from_dict(payload))
         self.assertIsNone(result["recommended_scenario"])
 
+    def test_ranking_uses_unrounded_scores_for_small_improvements(self) -> None:
+        payload = {
+            "city": "Precision City",
+            "budget_million": 10,
+            "indicators": [
+                {"name": "access", "weight": 1, "direction": "higher_is_better"}
+            ],
+            "baseline": {"access": 50},
+            "scenarios": [
+                {"name": "slightly_better", "annual_cost_million": 2,
+                 "effects": {"access": 0.00004}},
+                {"name": "cheaper_but_worse", "annual_cost_million": 1,
+                 "effects": {"access": 0.00003}},
+            ],
+        }
+        result = evaluate_model(model_from_dict(payload))
+        self.assertEqual(result["scenarios"][0]["name"], "slightly_better")
+        self.assertEqual(result["recommended_scenario"], "slightly_better")
+        self.assertEqual(result["scenarios"][0]["score_change"], 0.00004)
+        self.assertNotIn("_raw_score_change", result["scenarios"][0])
+
+    def test_equal_score_tie_breaks_by_cost_then_name(self) -> None:
+        payload = {
+            "city": "Tie City",
+            "budget_million": 10,
+            "indicators": [
+                {"name": "access", "weight": 1, "direction": "higher_is_better"}
+            ],
+            "baseline": {"access": 50},
+            "scenarios": [
+                {"name": "zeta", "annual_cost_million": 2,
+                 "effects": {"access": 5}},
+                {"name": "beta", "annual_cost_million": 1,
+                 "effects": {"access": 5}},
+                {"name": "alpha", "annual_cost_million": 1,
+                 "effects": {"access": 5}},
+            ],
+        }
+        result = evaluate_model(model_from_dict(payload))
+        self.assertEqual([item["name"] for item in result["scenarios"]], ["alpha", "beta", "zeta"])
+        self.assertEqual(result["recommended_scenario"], "alpha")
+
     def test_free_scenario_has_no_division_by_zero(self) -> None:
         payload = {
             "city": "Test City",

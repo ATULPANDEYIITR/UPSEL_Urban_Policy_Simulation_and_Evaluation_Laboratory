@@ -9,6 +9,9 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
+
+from upsel.cli import _write_atomically
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,6 +27,11 @@ class CliTests(unittest.TestCase):
             text=True,
             check=False,
         )
+
+    def test_version_command(self) -> None:
+        result = self.run_cli("--version")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("UPSEL 0.1.1", result.stdout)
 
     def test_validate_command(self) -> None:
         result = self.run_cli("validate", str(EXAMPLE))
@@ -56,6 +64,28 @@ class CliTests(unittest.TestCase):
         result = self.run_cli("evaluate", str(EXAMPLE), "--output", str(EXAMPLE))
         self.assertEqual(result.returncode, 2)
         self.assertIn("must not overwrite", result.stderr)
+
+    def test_csv_escapes_formula_like_scenario_names(self) -> None:
+        payload = json.loads(EXAMPLE.read_text(encoding="utf-8"))
+        payload["scenarios"][0]["name"] = ' =HYPERLINK("https://example.invalid","open")'
+        with tempfile.TemporaryDirectory() as directory:
+            model_path = Path(directory) / "formula-model.json"
+            model_path.write_text(json.dumps(payload), encoding="utf-8")
+            result = self.run_cli("evaluate", str(model_path), "--format", "csv")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        rows = list(csv.DictReader(result.stdout.splitlines()))
+        exported = next(row["name"] for row in rows if "HYPERLINK" in row["name"])
+        self.assertTrue(exported.startswith("'"))
+
+    def test_atomic_write_preserves_previous_file_when_replace_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            destination = Path(directory) / "results.json"
+            destination.write_text("previous-results", encoding="utf-8")
+            with patch("upsel.cli.os.replace", side_effect=OSError("simulated replace failure")):
+                with self.assertRaisesRegex(OSError, "simulated replace failure"):
+                    _write_atomically(destination, "new-results")
+            self.assertEqual(destination.read_text(encoding="utf-8"), "previous-results")
+            self.assertEqual(list(Path(directory).iterdir()), [destination])
 
     def test_duplicate_json_keys_are_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

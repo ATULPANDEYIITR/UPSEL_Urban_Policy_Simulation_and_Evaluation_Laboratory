@@ -55,31 +55,34 @@ def evaluate_model(model: PolicyModel) -> dict[str, Any]:
             "annual_cost_million": round(scenario.annual_cost_million, 4),
             "within_budget": within_budget,
             "indicator_results": indicator_results,
-            "composite_score": round(composite_score, 4),
-            "score_change": round(score_change, 4),
+            "composite_score": round(composite_score, 6),
+            "score_change": round(score_change, 6),
+            "_raw_score_change": score_change,
             "score_change_per_million": (
-                round(score_change / scenario.annual_cost_million, 6)
+                round(score_change / scenario.annual_cost_million, 8)
                 if scenario.annual_cost_million > 0 else None
             ),
         })
 
     results.sort(key=lambda item: (
         not item["within_budget"],
-        -item["score_change"],
+        -item["_raw_score_change"],
         item["annual_cost_million"],
         item["name"].casefold(),
     ))
     recommended = next(
         (item["name"] for item in results
-         if item["within_budget"] and item["score_change"] > 0),
+         if item["within_budget"] and item["_raw_score_change"] > 0),
         None,
     )
+    for item in results:
+        item.pop("_raw_score_change", None)
 
     return {
         "schema_version": "1.0",
         "city": model.city,
         "budget_million": round(model.budget_million, 4),
-        "baseline_composite_score": round(baseline_score, 4),
+        "baseline_composite_score": round(baseline_score, 6),
         "ranking_rule": "Highest positive composite-score improvement within budget; ties go to lower cost, then name.",
         "recommended_scenario": recommended,
         "scenarios": results,

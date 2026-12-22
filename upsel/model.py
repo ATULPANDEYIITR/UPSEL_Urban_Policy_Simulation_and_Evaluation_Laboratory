@@ -60,12 +60,26 @@ def _number(value: Any, field: str, *, minimum: float | None = None,
 def _name(value: Any, field: str) -> str:
     if not isinstance(value, str) or not value.strip():
         raise ModelValidationError(f"'{field}' must be a non-empty string.")
-    return value.strip()
+    normalized = value.strip()
+    if any(ord(character) < 32 for character in normalized):
+        raise ModelValidationError(f"'{field}' must not contain control characters.")
+    return normalized
+
+
+def _reject_unknown_keys(value: Mapping[str, Any], field: str, allowed: set[str]) -> None:
+    unknown = sorted(set(value) - allowed)
+    if unknown:
+        raise ModelValidationError(
+            f"Unknown field(s) in '{field}': {', '.join(str(key) for key in unknown)}."
+        )
 
 
 def model_from_dict(data: Any) -> PolicyModel:
     """Build and validate a model from decoded JSON data."""
     root = _mapping(data, "root")
+    _reject_unknown_keys(
+        root, "root", {"city", "budget_million", "indicators", "baseline", "scenarios"}
+    )
     city = _name(root.get("city"), "city")
     budget = _number(root.get("budget_million"), "budget_million", minimum=0)
 
@@ -77,6 +91,7 @@ def model_from_dict(data: Any) -> PolicyModel:
     indicator_names: set[str] = set()
     for index, raw in enumerate(raw_indicators):
         item = _mapping(raw, f"indicators[{index}]")
+        _reject_unknown_keys(item, f"indicators[{index}]", {"name", "weight", "direction"})
         name = _name(item.get("name"), f"indicators[{index}].name")
         key = name.casefold()
         if key in indicator_names:
@@ -127,6 +142,9 @@ def model_from_dict(data: Any) -> PolicyModel:
     scenario_names: set[str] = set()
     for index, raw in enumerate(raw_scenarios):
         item = _mapping(raw, f"scenarios[{index}]")
+        _reject_unknown_keys(
+            item, f"scenarios[{index}]", {"name", "annual_cost_million", "effects"}
+        )
         name = _name(item.get("name"), f"scenarios[{index}].name")
         key = name.casefold()
         if key in scenario_names:
@@ -149,7 +167,10 @@ def model_from_dict(data: Any) -> PolicyModel:
             )
         effects = {
             indicator.name: _number(
-                raw_effects[indicator.name], f"scenarios[{index}].effects.{indicator.name}"
+                raw_effects[indicator.name],
+                f"scenarios[{index}].effects.{indicator.name}",
+                minimum=-100,
+                maximum=100,
             )
             for indicator in indicators
             if indicator.name in raw_effects

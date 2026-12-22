@@ -60,6 +60,12 @@ class ModelValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(ModelValidationError, "finite"):
             model_from_dict(payload)
 
+    def test_effects_must_be_bounded_to_indicator_point_range(self) -> None:
+        payload = sample_payload()
+        payload["scenarios"][0]["effects"]["mobility_access"] = 101
+        with self.assertRaisesRegex(ModelValidationError, "at most 100"):
+            model_from_dict(payload)
+
     def test_duplicate_scenario_names_are_rejected_case_insensitively(self) -> None:
         payload = sample_payload()
         duplicate = copy.deepcopy(payload["scenarios"][0])
@@ -72,6 +78,24 @@ class ModelValidationTests(unittest.TestCase):
         payload = sample_payload()
         payload["budget_million"] = True
         with self.assertRaisesRegex(ModelValidationError, "must be a number"):
+            model_from_dict(payload)
+
+    def test_unknown_top_level_field_is_rejected(self) -> None:
+        payload = sample_payload()
+        payload["budjet_million"] = 10
+        with self.assertRaisesRegex(ModelValidationError, "Unknown field.*budjet_million"):
+            model_from_dict(payload)
+
+    def test_unknown_indicator_field_is_rejected(self) -> None:
+        payload = sample_payload()
+        payload["indicators"][0]["weigth"] = 0.25
+        with self.assertRaisesRegex(ModelValidationError, "Unknown field.*weigth"):
+            model_from_dict(payload)
+
+    def test_control_characters_in_display_names_are_rejected(self) -> None:
+        payload = sample_payload()
+        payload["scenarios"][0]["name"] = "invalid\nscenario"
+        with self.assertRaisesRegex(ModelValidationError, "control characters"):
             model_from_dict(payload)
 
     def test_non_string_direction_is_rejected_cleanly(self) -> None:

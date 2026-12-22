@@ -6,8 +6,11 @@ import argparse
 import csv
 import io
 import json
+import os
 from pathlib import Path
+import re
 import sys
+import tempfile
 from typing import Any, Sequence
 
 from . import __version__
@@ -36,6 +39,33 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _spreadsheet_safe_text(value: str) -> str:
+    """Neutralize formula-leading text before exporting values to spreadsheets."""
+    if re.match(r"^[\s]*[=+\-@]", value):
+        return "'" + value
+    return value
+
+
+def _write_atomically(path: Path, content: str) -> None:
+    """Replace an output file atomically so failed writes do not leave partial results."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    descriptor, temporary_name = tempfile.mkstemp(
+        prefix=f".{path.name}.", suffix=".tmp", dir=path.parent
+    )
+    temporary_path = Path(temporary_name)
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8", newline="") as stream:
+            stream.write(content)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary_path, path)
+    except Exception:
+        try:
+            temporary_path.unlink(missing_ok=True)
+        finally:
+            raise
+
+
 def _csv_output(result: dict[str, Any]) -> str:
     buffer = io.StringIO(newline="")
     fields = (
@@ -48,7 +78,7 @@ def _csv_output(result: dict[str, Any]) -> str:
     for rank, scenario in enumerate(result["scenarios"], start=1):
         writer.writerow({
             "rank": rank,
-            "name": scenario["name"],
+            "name": _spreadsheet_safe_text(scenario["name"]),
             "annual_cost_million": scenario["annual_cost_million"],
             "within_budget": str(scenario["within_budget"]).lower(),
             "baseline_composite_score": result["baseline_composite_score"],
@@ -88,8 +118,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.output is None:
             sys.stdout.write(rendered)
         else:
-            args.output.parent.mkdir(parents=True, exist_ok=True)
-            args.output.write_text(rendered, encoding="utf-8", newline="")
+            _write_atomically(args.output, rendered)
         return 0
     except (ModelValidationError, OSError, TypeError, ValueError) as exc:
         print(f"upsel: error: {exc}", file=sys.stderr)
