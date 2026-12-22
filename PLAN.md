@@ -15,9 +15,9 @@ Deliver a local, dependency-light urban policy scenario screening tool. Compare 
 - [x] Add GitHub Actions for Python and C++ validation.
 - [x] Document installation, usage, configuration, architecture, limitations, and troubleshooting.
 - [x] Add changelog, progress log, environment example, and development ignore rules.
+- [x] Confirm GitHub Actions succeeds on the current documented main branch.
 - [ ] Verify install, build, test, and README commands from a fresh Git clone.
-- [ ] Confirm the pushed branch's GitHub Actions run succeeds.
-- [ ] Create a release tag after all remote checks are complete.
+- [ ] Create a release tag after all remote checks are complete and tag creation is available.
 
 ## Prioritized milestones
 
