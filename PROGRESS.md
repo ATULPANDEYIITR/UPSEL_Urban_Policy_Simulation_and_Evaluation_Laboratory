@@ -78,3 +78,13 @@ The UPSEL 0.1.1 hardening changes, tests, CI workflow, and documentation are pub
 - An isolated local smoke test passed for deterministic seed behavior, normalized weight summaries, recommendation accounting, and parameter bounds.
 - Full repository tests and GitHub Actions are pending for the corrected feature commit. No pass status is claimed yet.
 - Published the assessment/roadmap, security policy, Dependabot configuration, and 0.2.0 development-version update in docs commit e465d65df3ecf89d15dff0c647247424dc7399ae. The main branch remains unchanged.
+
+
+## Development branch: run provenance milestone (2026-12-28)
+
+- Provenance implementation commit: f8f36339489344a9a27c50c9bccf031aff35771c
+- Added upsel/provenance.py to hash the exact model file bytes and the exact rendered result text using SHA-256.
+- Added a companion manifest with application version, UTC execution time, Python implementation/version/platform, command parameters, file basenames, and result destination/format.
+- Added optional --manifest to evaluate and sensitivity; manifest paths are checked against the input and result path, and manifests are written atomically.
+- Added 4 unit tests and 3 command-line integration tests for hash correctness, path privacy, stdout/file destinations, and collision rejection.
+- Local isolated provenance helper checks passed. Full branch test results are awaiting GitHub Actions.

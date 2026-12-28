@@ -11,6 +11,8 @@ All notable project changes are documented here.
 - Added a sensitivity CLI command with iteration, seed, and concentration controls.
 - Added unit and CLI integration tests for reproducibility, normalized weights, recommendation accounting, validation, and safe exports.
 - Expanded CI to run on feature branches and smoke-test the sensitivity report.
+- Added optional SHA-256 run-provenance manifests for evaluation and sensitivity outputs.
+- Added manifest unit and CLI tests covering hashes, privacy-conscious path handling, and output collisions.
 
 ### Notes
 

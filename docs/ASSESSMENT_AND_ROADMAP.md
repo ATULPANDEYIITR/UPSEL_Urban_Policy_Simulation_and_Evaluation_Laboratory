@@ -69,7 +69,7 @@ Status refers to the development state on this branch. Items described as future
 ### P0: analytical capabilities that fit the current CLI
 
 1. **Indicator-weight sensitivity analysis — implemented.** Seeded logistic-normal weight perturbations, recommendation stability, rank summaries, and sampled weight statistics.
-2. **Run provenance manifests — next.** Record model SHA-256, application version, runtime, parameters, and UTC execution time beside results.
+2. **Run provenance manifests — implemented on the development branch.** Optional companion records include model/result SHA-256, application version, runtime, parameters, UTC execution time, and privacy-conscious path metadata.
 3. **Pareto frontier analysis.** Identify non-dominated cost/score scenarios without implying that individual scenarios can be combined.
 4. **Cross-model comparison.** Compare results from two separately validated model files and expose changed indicators and assumptions.
 5. **Batch evaluation.** Evaluate a directory or explicit list of model files with stable per-file error reporting.

@@ -22,7 +22,7 @@ Deliver a local, dependency-light urban policy scenario screening tool. It will 
 - [ ] Create the 0.1.1 release tag. The available GitHub connection does not expose tag/release writes, and local git push is blocked by DNS.
 - [x] Add seeded indicator-weight sensitivity analysis without changing the existing model input schema or baseline evaluator.
 - [x] Add sensitivity CLI output, seeded reproducibility tests, recommendation stability summaries, and feature-branch CI execution.
-- [ ] Add run provenance manifests and model-file integrity hashes.
+- [x] Add optional SHA-256 run provenance manifests with runtime metadata and command parameters.
 - [ ] Add Pareto frontier and cross-model comparison reports.
 
 ## Prioritized milestones
