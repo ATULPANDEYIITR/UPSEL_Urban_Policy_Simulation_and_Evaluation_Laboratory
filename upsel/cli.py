@@ -17,6 +17,7 @@ from . import __version__
 from .engine import evaluate_model
 from .io import load_model
 from .model import ModelValidationError
+from .frontier import analyze_pareto_frontier
 from .provenance import build_run_manifest
 from .sensitivity import analyze_weight_sensitivity
 
@@ -64,6 +65,18 @@ def _parser() -> argparse.ArgumentParser:
         help="JSON output file; omit to write to standard output",
     )
     sensitivity.add_argument(
+        "--manifest", type=Path, help="optional JSON provenance manifest path"
+    )
+
+    frontier = commands.add_parser(
+        "frontier",
+        help="identify non-dominated scenarios across cost and score improvement",
+    )
+    frontier.add_argument("model", type=Path, help="path to the JSON model")
+    frontier.add_argument(
+        "--output", type=Path, help="JSON output file; omit to write to standard output"
+    )
+    frontier.add_argument(
         "--manifest", type=Path, help="optional JSON provenance manifest path"
     )
     return parser
@@ -153,7 +166,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                     "manifest path must be different from the result output path."
                 )
 
-        if args.command == "sensitivity":
+        if args.command == "frontier":
+            result = analyze_pareto_frontier(model)
+            rendered = _render(result, "json")
+        elif args.command == "sensitivity":
             result = analyze_weight_sensitivity(
                 model,
                 iterations=args.iterations,
@@ -171,21 +187,22 @@ def main(argv: Sequence[str] | None = None) -> int:
             _write_atomically(args.output, rendered)
 
         if args.manifest is not None:
-            command_parameters = (
-                {
+            if args.command == "sensitivity":
+                command_parameters = {
                     "iterations": args.iterations,
                     "seed": args.seed,
                     "concentration": args.concentration,
                 }
-                if args.command == "sensitivity"
-                else {"format": args.format}
-            )
+            elif args.command == "evaluate":
+                command_parameters = {"format": args.format}
+            else:
+                command_parameters = {}
             manifest = build_run_manifest(
                 model_path=args.model,
                 command=args.command,
                 result_content=rendered,
                 output_path=args.output,
-                output_format="json" if args.command == "sensitivity" else args.format,
+                output_format="json" if args.command in {"sensitivity", "frontier"} else args.format,
                 parameters=command_parameters,
             )
             _write_atomically(args.manifest, _render(manifest, "json"))

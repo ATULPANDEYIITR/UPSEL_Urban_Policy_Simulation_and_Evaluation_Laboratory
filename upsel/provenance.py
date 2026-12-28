@@ -35,7 +35,7 @@ def build_run_manifest(
     contents. Hashes identify the exact inputs and outputs without copying
     potentially sensitive model data into an audit record.
     """
-    if command not in {"evaluate", "sensitivity"}:
+    if command not in {"evaluate", "sensitivity", "frontier"}:
         raise ValueError("manifest command must be evaluate or sensitivity.")
     if output_format not in {"json", "csv"}:
         raise ValueError("manifest output format must be json or csv.")

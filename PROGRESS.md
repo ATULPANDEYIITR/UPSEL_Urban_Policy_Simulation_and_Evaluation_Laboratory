@@ -88,3 +88,14 @@ The UPSEL 0.1.1 hardening changes, tests, CI workflow, and documentation are pub
 - Added optional --manifest to evaluate and sensitivity; manifest paths are checked against the input and result path, and manifests are written atomically.
 - Added 4 unit tests and 3 command-line integration tests for hash correctness, path privacy, stdout/file destinations, and collision rejection.
 - Local isolated provenance helper checks passed. Full branch test results are awaiting GitHub Actions.
+
+
+## Development branch: Pareto frontier milestone (2026-12-28)
+
+- Added upsel/frontier.py to compute non-dominated scenarios across minimized annual cost and maximized composite-score improvement.
+- Reports both the overall Pareto frontier and the budget-feasible frontier, with explicit dominator lists for every scenario.
+- Preserves full-precision score deltas for dominance decisions and rounds only the displayed report values.
+- Added tests for cost/score trade-offs, budget filtering, equal-cost and equal-score dominance, exact ties, and lower-is-better indicators.
+- Added a CLI frontier command and integrated optional provenance manifests.
+- CI now smoke-tests frontier output and its manifest.
+- Full remote validation remains pending; no CI pass is claimed yet.

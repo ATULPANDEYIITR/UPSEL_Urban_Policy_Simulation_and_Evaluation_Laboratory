@@ -41,8 +41,9 @@ jobs:
         run: |
           upsel evaluate examples/sample_city.json --output /tmp/upsel-results.json --manifest /tmp/upsel-manifest.json
           upsel evaluate examples/sample_city.json --format csv --output /tmp/upsel-results.csv
+          upsel frontier examples/sample_city.json --output /tmp/upsel-frontier.json --manifest /tmp/upsel-frontier-manifest.json
           upsel sensitivity examples/sample_city.json --iterations 250 --seed 17 --output /tmp/upsel-sensitivity.json --manifest /tmp/upsel-sensitivity-manifest.json
-          python -c "import json; d=json.load(open('/tmp/upsel-sensitivity.json', encoding='utf-8')); assert d['iterations'] == 250 and len(d['scenario_stability']) == 4"
+          python -c "import json; d=json.load(open('/tmp/upsel-sensitivity.json', encoding='utf-8')); f=json.load(open('/tmp/upsel-frontier.json', encoding='utf-8')); assert d['iterations'] == 250 and len(d['scenario_stability']) == 4 and f['analysis'] == 'pareto_cost_score_frontier'"
 
   cpp:
     name: C++17 build and tests

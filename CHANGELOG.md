@@ -11,7 +11,8 @@ All notable project changes are documented here.
 - Added a sensitivity CLI command with iteration, seed, and concentration controls.
 - Added unit and CLI integration tests for reproducibility, normalized weights, recommendation accounting, validation, and safe exports.
 - Expanded CI to run on feature branches and smoke-test the sensitivity report.
-- Added optional SHA-256 run-provenance manifests for evaluation and sensitivity outputs.
+- Added optional SHA-256 run-provenance manifests for evaluation and analytical outputs.
+- Added a Pareto frontier report for annual cost and composite-score improvement, including a budget-feasible frontier and explicit dominator lists.
 - Added manifest unit and CLI tests covering hashes, privacy-conscious path handling, and output collisions.
 
 ### Notes

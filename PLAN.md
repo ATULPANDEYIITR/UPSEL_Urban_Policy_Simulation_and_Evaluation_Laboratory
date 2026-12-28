@@ -23,7 +23,8 @@ Deliver a local, dependency-light urban policy scenario screening tool. It will 
 - [x] Add seeded indicator-weight sensitivity analysis without changing the existing model input schema or baseline evaluator.
 - [x] Add sensitivity CLI output, seeded reproducibility tests, recommendation stability summaries, and feature-branch CI execution.
 - [x] Add optional SHA-256 run provenance manifests with runtime metadata and command parameters.
-- [ ] Add Pareto frontier and cross-model comparison reports.
+- [x] Add Pareto frontier analysis for cost/score trade-offs and the budget-feasible subset.
+- [ ] Add cross-model comparison reports.
 
 ## Prioritized milestones
 
