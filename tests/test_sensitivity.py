@@ -28,8 +28,10 @@ class WeightSensitivityTests(unittest.TestCase):
         result = analyze_weight_sensitivity(sample_model(), iterations=120, seed=7)
         total = sum(item["count"] for item in result["recommendation_frequencies"])
         self.assertEqual(total, 120)
-        self.assertGreaterEqual(result["recommendation_consistency"], 0.0)
-        self.assertLessEqual(result["recommendation_consistency"], 1.0)
+        self.assertGreaterEqual(result["baseline_recommendation_share"], 0.0)
+        self.assertLessEqual(result["baseline_recommendation_share"], 1.0)
+        self.assertGreaterEqual(result["most_frequent_recommendation_share"], 0.0)
+        self.assertLessEqual(result["most_frequent_recommendation_share"], 1.0)
         self.assertGreaterEqual(result["no_recommendation_share"], 0.0)
         self.assertLessEqual(result["no_recommendation_share"], 1.0)
 
