@@ -20,6 +20,11 @@ Deliver a local, dependency-light urban policy scenario screening tool. It will 
 - [x] Verify a fresh remote checkout, installation, sample validation, Python tests, C++ build/tests, and JSON/CSV output through GitHub Actions.
 - [x] Confirm GitHub Actions succeeds on the latest implementation and schema-check commits.
 - [ ] Create the 0.1.1 release tag. The available GitHub connection does not expose tag/release writes, and local git push is blocked by DNS.
+- [x] Add seeded indicator-weight sensitivity analysis without changing the existing model input schema or baseline evaluator.
+- [x] Add sensitivity CLI output, seeded reproducibility tests, recommendation stability summaries, and feature-branch CI execution.
+- [x] Add optional SHA-256 run provenance manifests with runtime metadata and command parameters.
+- [x] Add Pareto frontier analysis for cost/score trade-offs and the budget-feasible subset.
+- [ ] Add cross-model comparison reports.
 
 ## Prioritized milestones
 

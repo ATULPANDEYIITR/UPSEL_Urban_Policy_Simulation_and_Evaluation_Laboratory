@@ -62,3 +62,40 @@ The UPSEL 0.1.1 hardening changes, tests, CI workflow, and documentation are pub
 ## Remaining item
 
 - [ ] Create the 0.1.1 Git tag/release when a GitHub or Git access method with tag-write capability is available.
+
+
+## Development branch: weight sensitivity milestone (2026-12-28)
+
+- Branch: feat/weight-sensitivity-analysis
+- Main baseline: 3848634e3932c7aa5dd3fb1ea9752e78ff48a45e
+- Feature commit: ea4725bb160d6081a5dda6dbfbd63c4e5598d4ba
+- Test correction commit: 9c738ff0a6ff908ca55911f46bda058872600a21
+- Added a stdlib-only logistic-normal indicator-weight perturbation engine with a seeded random generator and a 100000-iteration safety cap.
+- Added baseline-recommendation stability, recommendation frequencies, average scenario rank, sampled score-change ranges, and online weight statistics.
+- Added the sensitivity command to the existing CLI while preserving validate and evaluate behavior.
+- Added 9 analytical tests and 4 command-line integration tests.
+- Updated the CI workflow to execute on feature branches and smoke-test sensitivity JSON output.
+- An isolated local smoke test passed for deterministic seed behavior, normalized weight summaries, recommendation accounting, and parameter bounds.
+- Full repository tests and GitHub Actions are pending for the corrected feature commit. No pass status is claimed yet.
+- Published the assessment/roadmap, security policy, Dependabot configuration, and 0.2.0 development-version update in docs commit e465d65df3ecf89d15dff0c647247424dc7399ae. The main branch remains unchanged.
+
+
+## Development branch: run provenance milestone (2026-12-28)
+
+- Provenance implementation commit: f8f36339489344a9a27c50c9bccf031aff35771c
+- Added upsel/provenance.py to hash the exact model file bytes and the exact rendered result text using SHA-256.
+- Added a companion manifest with application version, UTC execution time, Python implementation/version/platform, command parameters, file basenames, and result destination/format.
+- Added optional --manifest to evaluate and sensitivity; manifest paths are checked against the input and result path, and manifests are written atomically.
+- Added 4 unit tests and 3 command-line integration tests for hash correctness, path privacy, stdout/file destinations, and collision rejection.
+- Local isolated provenance helper checks passed. Full branch test results are awaiting GitHub Actions.
+
+
+## Development branch: Pareto frontier milestone (2026-12-28)
+
+- Added upsel/frontier.py to compute non-dominated scenarios across minimized annual cost and maximized composite-score improvement.
+- Reports both the overall Pareto frontier and the budget-feasible frontier, with explicit dominator lists for every scenario.
+- Preserves full-precision score deltas for dominance decisions and rounds only the displayed report values.
+- Added tests for cost/score trade-offs, budget filtering, equal-cost and equal-score dominance, exact ties, and lower-is-better indicators.
+- Added a CLI frontier command and integrated optional provenance manifests.
+- CI now smoke-tests frontier output and its manifest.
+- Full remote validation remains pending; no CI pass is claimed yet.

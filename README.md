@@ -14,6 +14,9 @@ UPSEL is a small, transparent command-line laboratory for comparing proposed urb
 - Ranks in-budget scenarios ahead of over-budget scenarios, then by score improvement, lower cost, and name.
 - Recommends the highest-scoring positive improvement that stays within budget. It returns no recommendation when no such scenario exists.
 - Exports results as JSON or CSV.
+- Performs seeded indicator-weight sensitivity analysis and reports recommendation frequency, rank stability, and sampled weight summaries.
+- Writes optional SHA-256 run-provenance manifests for evaluation and analytical reports.
+- Identifies non-dominated scenarios across annual cost and composite-score improvement, with a separate budget-feasible frontier.
 - Includes an optional C++17 weighted-score utility for independent arithmetic checks.
 
 The sample file \`examples/sample_city.json\` is synthetic and exists only to demonstrate the input format. It is not a measured assessment of any real city.
@@ -51,7 +54,7 @@ upsel evaluate examples/sample_city.json
 Write JSON results to a file:
 
 \`\`\`bash
-upsel evaluate examples/sample_city.json --output results.json
+upsel evaluate examples/sample_city.json --output results.json --manifest results.run.json
 \`\`\`
 
 Export a scenario comparison as CSV:
@@ -61,6 +64,19 @@ upsel evaluate examples/sample_city.json --format csv --output results.csv
 \`\`\`
 
 The same commands work without installation by replacing \`upsel\` with \`python -m upsel\`.
+
+Run a reproducible indicator-weight sensitivity analysis:
+
+    upsel sensitivity examples/sample_city.json --iterations 1000 --seed 42 --concentration 100
+
+Save the sensitivity report:
+
+    upsel sensitivity examples/sample_city.json --iterations 5000 --seed 42 --output sensitivity.json --manifest sensitivity.run.json
+
+Compare cost/score trade-offs:
+
+    upsel frontier examples/sample_city.json --output frontier.json --manifest frontier.run.json
+
 
 ## Input model
 
@@ -114,6 +130,30 @@ The scenario score change is the scenario composite score minus the baseline com
 
 The score is a weighted index, not a probability or monetary benefit. It can conceal neighbourhood-level or population-group differences. Analysts should test alternative weights, document evidence for every assumption, assess who benefits and who bears costs, and conduct legal, environmental, fiscal, and public-participation reviews before using results in policy decisions.
 
+## Indicator-weight sensitivity
+
+The sensitivity command perturbs the logarithms of the analyst-supplied indicator weights with independent normal noise, then renormalizes each sampled weight vector to sum to one. The standard deviation of the log-weight perturbation is 1 / sqrt(concentration). Larger concentration values therefore produce smaller departures from the configured weights.
+
+The command holds baseline values, scenario effects, costs, and the budget fixed. It reports the recommendation selected in each iteration, the share of iterations in which the baseline recommendation remains selected, average scenario rank, sampled score-change ranges, and per-indicator weight summaries. Use the same seed and parameters to reproduce a run in the same Python runtime.
+
+The iteration count is restricted to 1–100000. Defaults are 1000 iterations, seed 42, and concentration 100. This is a structured stress test of weight assumptions, not a probability of policy success, a public-preference survey, or an uncertainty model for scenario effects and costs.
+
+## Pareto frontier analysis
+
+Run `upsel frontier MODEL.json` to identify non-dominated scenarios across two objectives: minimize annual cost and maximize composite-score improvement. The report includes the overall frontier and a separate frontier restricted to scenarios within the configured budget. Each scenario lists the options that dominate it. Exact ties remain on the frontier because neither option is strictly better.
+
+The frontier is a decision-support view, not an automatic policy recommendation. It compares the supplied scenarios individually; it does not model combined portfolios or infer implementation effects. An over-budget scenario may appear on the overall frontier while being excluded from the budget-feasible frontier.
+
+## Run provenance manifests
+
+Add `--manifest PATH` to either `evaluate` or `sensitivity` to write a companion JSON provenance record. The record includes the UPSEL version, command and parameters, UTC execution time, Python runtime details, the input model's SHA-256 digest, and the exact rendered result's SHA-256 digest. It records file basenames rather than absolute filesystem paths and does not embed the model or result contents.
+
+Example:
+
+    upsel evaluate examples/sample_city.json --output results.json --manifest results.run.json
+
+The result and manifest each use atomic file replacement. The manifest destination must differ from both the input model and the result destination. The hash supports integrity identification; the manifest is not digitally signed and does not identify or authenticate the analyst. Protect the model, result, and manifest according to the sensitivity of the underlying data.
+
 ## Output
 
 JSON output includes the baseline composite score, budget, recommendation, scenario ranking, indicator-level baseline/effect/outcome values, and model limitations. CSV output contains one row per ranked scenario with cost, budget feasibility, composite score, score change, cost-normalized change where defined, and recommendation status.
@@ -159,8 +199,12 @@ The current version reads all model inputs from a JSON file. It does not require
 upsel/
   model.py     Dataclasses and configuration validation
   engine.py    Deterministic indicator and scenario calculations
+  sensitivity.py Weight sensitivity and recommendation-stability analysis
+  frontier.py    Cost/score Pareto frontier analysis
+  provenance.py  SHA-256 run manifests and runtime metadata
   io.py        UTF-8 JSON loading
-  cli.py       validate/evaluate commands and JSON/CSV export
+  cli.py       validate/evaluate/sensitivity/frontier commands and JSON/CSV export
+  provenance.py SHA-256 run manifests and runtime metadata
   __main__.py  python -m upsel entry point
 examples/
   sample_city.json
@@ -170,6 +214,12 @@ tests/
   test_model.py
   test_engine.py
   test_cli.py
+  test_sensitivity.py
+  test_sensitivity_cli.py
+  test_provenance.py
+  test_provenance_cli.py
+  test_frontier.py
+  test_frontier_cli.py
 main.py        Compatibility entry point
 main.cpp       Optional C++17 weighted-score utility
 CMakeLists.txt Native build and CTest configuration
@@ -177,7 +227,7 @@ CMakeLists.txt Native build and CTest configuration
 
 ## Development and testing
 
-Run the complete Python test suite:
+Run the complete Python test suite (including sensitivity-analysis tests):
 
 \`\`\`bash
 python -m unittest discover -s tests -v

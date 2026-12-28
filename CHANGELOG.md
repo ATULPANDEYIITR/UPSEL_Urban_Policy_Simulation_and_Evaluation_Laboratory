@@ -2,6 +2,23 @@
 
 All notable project changes are documented here.
 
+## 0.2.0 - 2026-12-28 (development branch)
+
+### Added
+
+- Added deterministic, seeded indicator-weight sensitivity analysis using a logistic-normal perturbation model.
+- Added recommendation-frequency, baseline-recommendation stability, scenario-rank, score-change, and sampled-weight summaries.
+- Added a sensitivity CLI command with iteration, seed, and concentration controls.
+- Added unit and CLI integration tests for reproducibility, normalized weights, recommendation accounting, validation, and safe exports.
+- Expanded CI to run on feature branches and smoke-test the sensitivity report.
+- Added optional SHA-256 run-provenance manifests for evaluation and analytical outputs.
+- Added a Pareto frontier report for annual cost and composite-score improvement, including a budget-feasible frontier and explicit dominator lists.
+- Added manifest unit and CLI tests covering hashes, privacy-conscious path handling, and output collisions.
+
+### Notes
+
+- This is a development milestone on feat/weight-sensitivity-analysis. It has not been merged into main or published as a release.
+
 ## 0.1.1 - 2026-12-22
 
 ### Improved
