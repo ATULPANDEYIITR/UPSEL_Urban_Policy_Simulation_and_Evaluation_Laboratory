@@ -77,4 +77,4 @@ The UPSEL 0.1.1 hardening changes, tests, CI workflow, and documentation are pub
 - Updated the CI workflow to execute on feature branches and smoke-test sensitivity JSON output.
 - An isolated local smoke test passed for deterministic seed behavior, normalized weight summaries, recommendation accounting, and parameter bounds.
 - Full repository tests and GitHub Actions are pending for the corrected feature commit. No pass status is claimed yet.
-- Documentation and the development version update are being prepared on this branch. The main branch remains unchanged.
+- Published the assessment/roadmap, security policy, Dependabot configuration, and 0.2.0 development-version update in docs commit e465d65df3ecf89d15dff0c647247424dc7399ae. The main branch remains unchanged.
