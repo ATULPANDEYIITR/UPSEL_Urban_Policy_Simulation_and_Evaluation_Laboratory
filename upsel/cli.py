@@ -17,6 +17,7 @@ from . import __version__
 from .engine import evaluate_model
 from .io import load_model
 from .model import ModelValidationError
+from .sensitivity import analyze_weight_sensitivity
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -35,6 +36,28 @@ def _parser() -> argparse.ArgumentParser:
     evaluate.add_argument("--format", choices=("json", "csv"), default="json")
     evaluate.add_argument(
         "--output", type=Path, help="output file; omit to write to standard output"
+    )
+
+    sensitivity = commands.add_parser(
+        "sensitivity",
+        help="measure ranking stability when indicator weights are perturbed",
+    )
+    sensitivity.add_argument("model", type=Path, help="path to the JSON model")
+    sensitivity.add_argument(
+        "--iterations", type=int, default=1_000,
+        help="number of weight samples (1-100000; default: 1000)",
+    )
+    sensitivity.add_argument(
+        "--seed", type=int, default=42,
+        help="integer random seed for repeatable sampling (default: 42)",
+    )
+    sensitivity.add_argument(
+        "--concentration", type=float, default=100.0,
+        help="weight-stability concentration; larger values perturb weights less",
+    )
+    sensitivity.add_argument(
+        "--output", type=Path,
+        help="JSON output file; omit to write to standard output",
     )
     return parser
 
@@ -88,7 +111,9 @@ def _csv_output(result: dict[str, Any]) -> str:
                 "" if scenario["score_change_per_million"] is None
                 else scenario["score_change_per_million"]
             ),
-            "recommended": str(scenario["name"] == result["recommended_scenario"]).lower(),
+            "recommended": str(
+                scenario["name"] == result["recommended_scenario"]
+            ).lower(),
         })
     return buffer.getvalue()
 
@@ -113,8 +138,18 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.output is not None and args.output.resolve() == args.model.resolve():
             raise ModelValidationError("output path must not overwrite the input model.")
 
-        result = evaluate_model(model)
-        rendered = _render(result, args.format)
+        if args.command == "sensitivity":
+            result = analyze_weight_sensitivity(
+                model,
+                iterations=args.iterations,
+                seed=args.seed,
+                concentration=args.concentration,
+            )
+            rendered = _render(result, "json")
+        else:
+            result = evaluate_model(model)
+            rendered = _render(result, args.format)
+
         if args.output is None:
             sys.stdout.write(rendered)
         else:

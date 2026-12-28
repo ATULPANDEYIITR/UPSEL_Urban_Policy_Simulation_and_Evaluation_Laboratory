@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, "feat/**"]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -37,10 +37,12 @@ jobs:
         run: upsel validate examples/sample_city.json
       - name: Run Python tests
         run: python -m unittest discover -s tests -v
-      - name: Smoke-test JSON and CSV exports
+      - name: Smoke-test JSON, CSV, and sensitivity outputs
         run: |
           upsel evaluate examples/sample_city.json --output /tmp/upsel-results.json
           upsel evaluate examples/sample_city.json --format csv --output /tmp/upsel-results.csv
+          upsel sensitivity examples/sample_city.json --iterations 250 --seed 17 --output /tmp/upsel-sensitivity.json
+          python -c "import json; d=json.load(open('/tmp/upsel-sensitivity.json', encoding='utf-8')); assert d['iterations'] == 250 and len(d['scenario_stability']) == 4"
 
   cpp:
     name: C++17 build and tests
