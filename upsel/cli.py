@@ -17,6 +17,7 @@ from . import __version__
 from .engine import evaluate_model
 from .io import load_model
 from .model import ModelValidationError
+from .provenance import build_run_manifest
 from .sensitivity import analyze_weight_sensitivity
 
 
@@ -36,6 +37,9 @@ def _parser() -> argparse.ArgumentParser:
     evaluate.add_argument("--format", choices=("json", "csv"), default="json")
     evaluate.add_argument(
         "--output", type=Path, help="output file; omit to write to standard output"
+    )
+    evaluate.add_argument(
+        "--manifest", type=Path, help="optional JSON provenance manifest path"
     )
 
     sensitivity = commands.add_parser(
@@ -58,6 +62,9 @@ def _parser() -> argparse.ArgumentParser:
     sensitivity.add_argument(
         "--output", type=Path,
         help="JSON output file; omit to write to standard output",
+    )
+    sensitivity.add_argument(
+        "--manifest", type=Path, help="optional JSON provenance manifest path"
     )
     return parser
 
@@ -138,6 +145,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.output is not None and args.output.resolve() == args.model.resolve():
             raise ModelValidationError("output path must not overwrite the input model.")
 
+        if args.manifest is not None:
+            if args.manifest.resolve() == args.model.resolve():
+                raise ModelValidationError("manifest path must not overwrite the input model.")
+            if args.output is not None and args.manifest.resolve() == args.output.resolve():
+                raise ModelValidationError(
+                    "manifest path must be different from the result output path."
+                )
+
         if args.command == "sensitivity":
             result = analyze_weight_sensitivity(
                 model,
@@ -154,6 +169,26 @@ def main(argv: Sequence[str] | None = None) -> int:
             sys.stdout.write(rendered)
         else:
             _write_atomically(args.output, rendered)
+
+        if args.manifest is not None:
+            command_parameters = (
+                {
+                    "iterations": args.iterations,
+                    "seed": args.seed,
+                    "concentration": args.concentration,
+                }
+                if args.command == "sensitivity"
+                else {"format": args.format}
+            )
+            manifest = build_run_manifest(
+                model_path=args.model,
+                command=args.command,
+                result_content=rendered,
+                output_path=args.output,
+                output_format="json" if args.command == "sensitivity" else args.format,
+                parameters=command_parameters,
+            )
+            _write_atomically(args.manifest, _render(manifest, "json"))
         return 0
     except (ModelValidationError, OSError, TypeError, ValueError) as exc:
         print(f"upsel: error: {exc}", file=sys.stderr)
