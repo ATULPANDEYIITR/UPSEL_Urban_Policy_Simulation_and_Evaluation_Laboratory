@@ -2,6 +2,20 @@
 
 All notable project changes are documented here.
 
+## 0.2.0 - 2026-12-28 (development branch)
+
+### Added
+
+- Added deterministic, seeded indicator-weight sensitivity analysis using a logistic-normal perturbation model.
+- Added recommendation-frequency, baseline-recommendation stability, scenario-rank, score-change, and sampled-weight summaries.
+- Added a sensitivity CLI command with iteration, seed, and concentration controls.
+- Added unit and CLI integration tests for reproducibility, normalized weights, recommendation accounting, validation, and safe exports.
+- Expanded CI to run on feature branches and smoke-test the sensitivity report.
+
+### Notes
+
+- This is a development milestone on feat/weight-sensitivity-analysis. It has not been merged into main or published as a release.
+
 ## 0.1.1 - 2026-12-22
 
 ### Improved

@@ -62,3 +62,19 @@ The UPSEL 0.1.1 hardening changes, tests, CI workflow, and documentation are pub
 ## Remaining item
 
 - [ ] Create the 0.1.1 Git tag/release when a GitHub or Git access method with tag-write capability is available.
+
+
+## Development branch: weight sensitivity milestone (2026-12-28)
+
+- Branch: feat/weight-sensitivity-analysis
+- Main baseline: 3848634e3932c7aa5dd3fb1ea9752e78ff48a45e
+- Feature commit: ea4725bb160d6081a5dda6dbfbd63c4e5598d4ba
+- Test correction commit: 9c738ff0a6ff908ca55911f46bda058872600a21
+- Added a stdlib-only logistic-normal indicator-weight perturbation engine with a seeded random generator and a 100000-iteration safety cap.
+- Added baseline-recommendation stability, recommendation frequencies, average scenario rank, sampled score-change ranges, and online weight statistics.
+- Added the sensitivity command to the existing CLI while preserving validate and evaluate behavior.
+- Added 9 analytical tests and 4 command-line integration tests.
+- Updated the CI workflow to execute on feature branches and smoke-test sensitivity JSON output.
+- An isolated local smoke test passed for deterministic seed behavior, normalized weight summaries, recommendation accounting, and parameter bounds.
+- Full repository tests and GitHub Actions are pending for the corrected feature commit. No pass status is claimed yet.
+- Documentation and the development version update are being prepared on this branch. The main branch remains unchanged.
