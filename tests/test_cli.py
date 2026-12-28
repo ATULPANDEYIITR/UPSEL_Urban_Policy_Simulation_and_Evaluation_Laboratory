@@ -31,7 +31,7 @@ class CliTests(unittest.TestCase):
     def test_version_command(self) -> None:
         result = self.run_cli("--version")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("UPSEL 0.1.1", result.stdout)
+        self.assertIn("UPSEL 0.2.0", result.stdout)
 
     def test_validate_command(self) -> None:
         result = self.run_cli("validate", str(EXAMPLE))
